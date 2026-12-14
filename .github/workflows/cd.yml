@@ -78,9 +78,9 @@ jobs:
           port: ${{ secrets.SSH_PORT || 22 }}
           script: |
             set -e
-            cd ${{ secrets.APP_DIR }}
+            cd ${{ secrets.APP_DIR || '~/treads-api' }}
             git pull origin main
-            npm install --omit=dev
+            npm install --omit=dev --no-audit --no-fund
             npm run migrate up
             pm2 restart treads-api --update-env || pm2 start src/app.js --name treads-api
             pm2 save
