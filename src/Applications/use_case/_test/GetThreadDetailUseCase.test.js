@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import CommentRepository from '../../../Domains/comments/CommentRepository.js';
 import DetailComment from '../../../Domains/comments/entities/DetailComment.js';
+import LikeRepository from '../../../Domains/likes/LikeRepository.js';
 import DetailReply from '../../../Domains/replies/entities/DetailReply.js';
 import ReplyRepository from '../../../Domains/replies/ReplyRepository.js';
 import DetailThread from '../../../Domains/threads/entities/DetailThread.js';
@@ -56,9 +57,17 @@ describe('GetThreadDetailUseCase', () => {
       },
     ];
 
+    const mockLikeCounts = [
+      {
+        commentId: 'comment-123',
+        likeCount: 2,
+      },
+    ];
+
     const mockThreadRepository = new ThreadRepository();
     const mockCommentRepository = new CommentRepository();
     const mockReplyRepository = new ReplyRepository();
+    const mockLikeRepository = new LikeRepository();
 
     mockThreadRepository.getThreadById = vi.fn()
       .mockImplementation(() => Promise.resolve(mockThread));
@@ -66,11 +75,14 @@ describe('GetThreadDetailUseCase', () => {
       .mockImplementation(() => Promise.resolve(mockComments));
     mockReplyRepository.getRepliesByThreadId = vi.fn()
       .mockImplementation(() => Promise.resolve(mockReplies));
+    mockLikeRepository.getLikeCountByThreadId = vi.fn()
+      .mockImplementation(() => Promise.resolve(mockLikeCounts));
 
     const getThreadDetailUseCase = new GetThreadDetailUseCase({
       threadRepository: mockThreadRepository,
       commentRepository: mockCommentRepository,
       replyRepository: mockReplyRepository,
+      likeRepository: mockLikeRepository,
     });
 
     // Action
@@ -80,6 +92,7 @@ describe('GetThreadDetailUseCase', () => {
     expect(mockThreadRepository.getThreadById).toHaveBeenCalledWith(threadId);
     expect(mockCommentRepository.getCommentsByThreadId).toHaveBeenCalledWith(threadId);
     expect(mockReplyRepository.getRepliesByThreadId).toHaveBeenCalledWith(threadId);
+    expect(mockLikeRepository.getLikeCountByThreadId).toHaveBeenCalledWith(threadId);
 
     expect(threadDetail).toStrictEqual(new DetailThread({
       id: 'thread-123',
@@ -94,6 +107,7 @@ describe('GetThreadDetailUseCase', () => {
           date: '2021-08-08T07:22:33.555Z',
           content: 'sebuah comment',
           isDelete: false,
+          likeCount: 2,
           replies: [
             new DetailReply({
               id: 'reply-123',
@@ -117,6 +131,7 @@ describe('GetThreadDetailUseCase', () => {
           date: '2021-08-08T07:26:21.338Z',
           content: 'sebuah comment yang dihapus',
           isDelete: true,
+          likeCount: 0,
           replies: [],
         }),
       ],

@@ -1,5 +1,6 @@
 import request from 'supertest';
 import AuthenticationsTableTestHelper from '../../../../tests/AuthenticationsTableTestHelper.js';
+import CommentLikesTableTestHelper from '../../../../tests/CommentLikesTableTestHelper.js';
 import CommentsTableTestHelper from '../../../../tests/CommentsTableTestHelper.js';
 import RepliesTableTestHelper from '../../../../tests/RepliesTableTestHelper.js';
 import ThreadsTableTestHelper from '../../../../tests/ThreadsTableTestHelper.js';
@@ -14,6 +15,7 @@ describe('/threads endpoint', () => {
   });
 
   afterEach(async () => {
+    await CommentLikesTableTestHelper.cleanTable();
     await RepliesTableTestHelper.cleanTable();
     await CommentsTableTestHelper.cleanTable();
     await ThreadsTableTestHelper.cleanTable();
@@ -202,6 +204,7 @@ describe('/threads endpoint', () => {
             username: 'johndoe',
             date: '2021-08-08T07:22:33.555Z',
             content: 'sebuah comment',
+            likeCount: 0,
             replies: [
               {
                 id: 'reply-123',
@@ -222,6 +225,7 @@ describe('/threads endpoint', () => {
             username: 'dicoding',
             date: '2021-08-08T07:26:21.338Z',
             content: '**komentar telah dihapus**',
+            likeCount: 0,
             replies: [],
           },
         ],

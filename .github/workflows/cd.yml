@@ -1,0 +1,86 @@
+name: Continuous Deployment
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Verify Tests Before Deploy
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: developer
+          POSTGRES_PASSWORD: supersecretpassword
+          POSTGRES_DB: forumapi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Create test environment files
+        run: |
+          cat << 'EOF' > .env
+          HOST=localhost
+          PORT=3000
+          PGHOST=localhost
+          PGUSER=developer
+          PGDATABASE=forumapi_test
+          PGPASSWORD=supersecretpassword
+          PGPORT=5432
+          ACCESS_TOKEN_KEY=cd_access_token_secret_key
+          REFRESH_TOKEN_KEY=cd_refresh_token_secret_key
+          ACCESS_TOKEN_AGE=3000
+          EOF
+          cp .env .test.env
+
+      - name: Run database migrations (test)
+        run: npm run migrate:test up
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run automated tests
+        run: npm test
+
+  deploy:
+    name: Deploy to AWS EC2
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: |
+            set -e
+            cd ${{ secrets.APP_DIR }}
+            git pull origin main
+            npm install --omit=dev
+            npm run migrate up
+            pm2 restart treads-api --update-env || pm2 start src/app.js --name treads-api
+            pm2 save

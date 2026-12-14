@@ -20,6 +20,7 @@ describe('a DetailComment entity', () => {
       date: '2021-08-08T07:22:33.555Z',
       content: 'sebuah comment',
       isDelete: 'false',
+      likeCount: 0,
       replies: [],
     };
 
@@ -35,6 +36,7 @@ describe('a DetailComment entity', () => {
       date: '2021-08-08T07:22:33.555Z',
       content: 'sebuah comment',
       isDelete: false,
+      likeCount: 2,
       replies: [],
     };
 
@@ -46,6 +48,7 @@ describe('a DetailComment entity', () => {
     expect(detailComment.username).toEqual(payload.username);
     expect(detailComment.date).toEqual(payload.date);
     expect(detailComment.content).toEqual(payload.content);
+    expect(detailComment.likeCount).toEqual(payload.likeCount);
     expect(detailComment.replies).toEqual(payload.replies);
   });
 
@@ -57,6 +60,7 @@ describe('a DetailComment entity', () => {
       date: '2021-08-08T07:22:33.555Z',
       content: 'sebuah comment',
       isDelete: true,
+      likeCount: 0,
       replies: [],
     };
 
