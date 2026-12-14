@@ -78,11 +78,11 @@ sudo certbot renew --dry-run
    ```
    Harus kembali `HTTP/2 404` dengan `{"status":"fail","message":"thread tidak ditemukan"}`.
 
-2. **Cek Rate Limit (>90 request ke `/threads` dalam 1 menit):**
+2. **Cek Rate Limit ketat (`90r/m` tanpa `burst`/`nodelay` pada `/threads`):**
    ```bash
-   for i in $(seq 1 95); do
-     code=$(curl -s -o /dev/null -w "%{http_code}" https://forum-api-aprijal.duckdns.org/threads/thread-tidak-ada)
+   for i in $(seq 1 5); do
+     code=$(curl -s -o /dev/null -w "%{http_code}" https://aprijal-threads.duckdns.org/threads/thread-tidak-ada)
      echo "Req #$i -> HTTP $code"
    done
    ```
-   Request ke-1 s.d. ke-90 akan mengembalikan `404` (diteruskan ke Express), dan mulai request ke-91 akan ditolak Nginx dengan **`HTTP 429 Too Many Requests`**.
+   Request pertama diteruskan ke Express (`404`), dan request beruntun yang melebihi batas `90r/m` (~1 request per 0,67 detik) akan langsung ditolak Nginx dengan **`HTTP 429 Too Many Requests`**.
